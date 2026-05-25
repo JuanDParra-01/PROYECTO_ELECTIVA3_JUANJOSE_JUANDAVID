@@ -1,0 +1,114 @@
+services:
+  auth-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: appsecret
+      POSTGRES_DB: auth_db
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d auth_db']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  user-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: appsecret
+      POSTGRES_DB: user_db
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d user_db']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  order-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: appsecret
+      POSTGRES_DB: order_db
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d order_db']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  payment-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: appsecret
+      POSTGRES_DB: payment_db
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d payment_db']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  notification-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: appsecret
+      POSTGRES_DB: notification_db
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d notification_db']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  auth:
+    build: ./auth-service
+    ports:
+      - '3001:3001'
+    environment:
+      DATABASE_URL: postgres://app:appsecret@auth-db:5432/auth_db
+      JWT_SECRET: local-dev-secret-cambiar-en-produccion
+      ACCESS_TTL: 15m
+      REFRESH_DAYS: '7'
+    depends_on:
+      auth-db:
+        condition: service_healthy
+
+  user:
+    build: ./user-service
+    ports:
+      - '3002:3002'
+    environment:
+      DATABASE_URL: postgres://app:appsecret@user-db:5432/user_db
+    depends_on:
+      user-db:
+        condition: service_healthy
+
+  order:
+    build: ./order-service
+    ports:
+      - '3003:3003'
+    environment:
+      DATABASE_URL: postgres://app:appsecret@order-db:5432/order_db
+    depends_on:
+      order-db:
+        condition: service_healthy
+
+  payment:
+    build: ./payment-service
+    ports:
+      - '3004:3004'
+    environment:
+      DATABASE_URL: postgres://app:appsecret@payment-db:5432/payment_db
+      PORT: '3004'
+    depends_on:
+      payment-db:
+        condition: service_healthy
+
+  notification:
+    build: ./notification-service
+    ports:
+      - '3005:3005'
+    environment:
+      DATABASE_URL: postgres://app:appsecret@notification-db:5432/notification_db
+    depends_on:
+      notification-db:
+        condition: service_healthy

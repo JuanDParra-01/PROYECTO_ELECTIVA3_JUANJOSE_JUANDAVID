@@ -1,0 +1,26 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Función serverless de demostración (sin VPC ni DB).
+
+Globals:
+  Function:
+    Timeout: 10
+    MemorySize: 128
+
+Resources:
+  AiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: ./
+      Handler: lambda.handler
+      Runtime: python3.12
+      Architectures:
+        - x86_64
+
+Outputs:
+  AiFunctionArn:
+    Description: ARN de la función
+    Value:
+      Fn::GetAtt:
+        - AiFunction
+        - Arn
